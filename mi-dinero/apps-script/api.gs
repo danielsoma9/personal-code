@@ -32,12 +32,12 @@ function md2_json_(obj) {
 function md2_datos_() {
   const ss = SpreadsheetApp.openById(MD2_SHEET_ID);
   const tz = ss.getSpreadsheetTimeZone();
-  const fmt = x => (x instanceof Date ? Utilities.formatDate(x, tz, 'yyyy-MM-dd') : x);
+  const fmt = x => (md2_esFecha_(x) ? Utilities.formatDate(x, tz, 'yyyy-MM-dd') : x);
   const num = x => (typeof x === 'number' ? x : Number(x) || 0);
 
   // ---------- Pestaña "dashboard 2.0", columna B (filas fijas) ----------
   const d = ss.getSheetByName('dashboard 2.0');
-  const B = d.getRange('B1:B69').getValues().map(r => r[0]);
+  const B = d.getRange('B1:B88').getValues().map(r => r[0]);
   const v = fila => B[fila - 1];
 
   const inicio = v(2);   // Inicio periodo (Date)
@@ -70,6 +70,22 @@ function md2_datos_() {
     }
   };
 
+  // ---------- Cierre proyectado (filas 71-77) y periodo anterior (filas 79-88) ----------
+  const vacio = x => x === '' || x === null || x === undefined;
+  datos.cierre = vacio(v(72)) ? null : {
+    transcurridos: num(v(72)), porDia: num(v(73)), esperado: num(v(74)),
+    sobra: num(v(75)), extrasTDD: num(v(76)), aNU: num(v(77))
+  };
+  // Acepta la fecha aunque la celda no tenga formato de fecha (Sheets la entrega como número)
+  const fecha = x => (typeof x === 'number' ? new Date(Date.UTC(1899, 11, 30 + x)).toISOString().slice(0, 10) : fmt(x));
+  datos.anterior = md2_esFecha_(v(80)) || typeof v(80) === 'number' ? {
+    inicio: fecha(v(80)), hasta: fecha(v(81)), ingresos: num(v(82)), gastado: num(v(83)),
+    aNU: num(v(84)), tasa: num(v(85)),
+    cambioIngresos: vacio(v(86)) ? null : num(v(86)),
+    cambioGastado: vacio(v(87)) ? null : num(v(87)),
+    cambioAhorro: vacio(v(88)) ? null : num(v(88))
+  } : null;
+
   // ---------- Tablas por categoría (se leen hasta la fila "Total") ----------
   datos.gastoCategorias = md2_tabla_(d.getRange('D3:H40').getValues())
     .map(r => ({ cat: r[0], variable: num(r[1]), msi: num(r[2]), fijos: num(r[3]), total: num(r[4]) }));
@@ -79,7 +95,7 @@ function md2_datos_() {
   // ---------- Lista de MSI del salario (mismo filtro que B33 y B35) ----------
   const msiRows = ss.getSheetByName('MSI').getDataRange().getValues().slice(1);
   datos.msiLista = msiRows
-    .filter(r => r[1] && r[6] instanceof Date && r[11] instanceof Date && r[6] <= corteSalario && r[11] >= corteSalario)
+    .filter(r => r[1] && md2_esFecha_(r[6]) && md2_esFecha_(r[11]) && r[6] <= corteSalario && r[11] >= corteSalario)
     .map(r => {
       const pago = (corteSalario.getFullYear() - r[6].getFullYear()) * 12 + (corteSalario.getMonth() - r[6].getMonth()) + 1;
       return { articulo: r[1], mensualidad: num(r[3]), pago: pago, de: num(r[4]), tarjeta: r[12] };
@@ -88,7 +104,7 @@ function md2_datos_() {
 
   // MSI pendientes (mismo filtro que B34): todavía no empiezan a cobrarse
   datos.msiPendientes = msiRows
-    .filter(r => r[1] && r[6] instanceof Date && r[6] > corteSalario)
+    .filter(r => r[1] && md2_esFecha_(r[6]) && r[6] > corteSalario)
     .map(r => ({ articulo: r[1], mensualidad: num(r[3]), de: num(r[4]), primerCargo: fmt(r[6]), tarjeta: r[12] }))
     .sort((a, b) => (a.primerCargo < b.primerCargo ? -1 : 1));
 
@@ -105,7 +121,7 @@ function md2_datos_() {
 
   // ---------- Datos para las gráficas (solo se agrupan, no se calculan totales) ----------
   const reg = ss.getSheetByName('registro').getDataRange().getValues().slice(1)
-    .filter(r => r[0] instanceof Date && typeof r[5] === 'number');
+    .filter(r => md2_esFecha_(r[0]) && typeof r[5] === 'number');
 
   // Gasto por día del periodo (Gasto TDD/TDC suma, Apartado TDC resta) — igual que B11
   const porDia = {};
@@ -134,6 +150,11 @@ function md2_datos_() {
   datos.nuHistorial = nuHist;
 
   return datos;
+}
+
+// En Apps Script, la revisión normal de fechas falla con las que vienen de Sheets; esta sí las reconoce
+function md2_esFecha_(x) {
+  return Object.prototype.toString.call(x) === '[object Date]' && !isNaN(x.getTime());
 }
 
 // Devuelve las filas de una tabla hasta la fila que dice "Total"

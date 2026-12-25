@@ -17,14 +17,14 @@
   --tx:#1a1a1a;--tx2:#6b6b6b;--serif:"New York",ui-serif,Georgia,"Times New Roman",serif;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
   --msi:#854F0B;--fijo:#791F1F;--tdc:#0C447C;--nu:#534AB7;--ing:#3B6D11;--ing2:#97C459;--gas:#E24B4A;--comp:#444444;
-  --warnbg:#FAEEDA;--warn:#854F0B;--accbg:#E6F1FB;--acc:#185FA5;--bad:#A32D2D;--good:#3B6D11;
+  --warnbg:#FAEEDA;--warn:#854F0B;--accbg:#E6F1FB;--acc:#185FA5;--bad:#A32D2D;--good:#3B6D11;--okbg:#EAF3DE;--nobg:#FCEBEB;--gris:#B3B3B3;
 }
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#141414;--card:#1f1f1f;--soft:#2a2a2a;--line:rgba(255,255,255,.08);
     --tx:#efefef;--tx2:#9c9c9c;
     --msi:#EF9F27;--fijo:#F09595;--tdc:#85B7EB;--nu:#AFA9EC;--ing:#97C459;--ing2:#C0DD97;--comp:#B3B3B3;
-    --warnbg:#412402;--warn:#FAC775;--accbg:#042C53;--acc:#85B7EB;--bad:#F09595;--good:#97C459;
+    --warnbg:#412402;--warn:#FAC775;--accbg:#042C53;--acc:#85B7EB;--bad:#F09595;--good:#97C459;--okbg:#173404;--nobg:#501313;--gris:#5E5E5E;
   }
 }
 *{box-sizing:border-box}
@@ -60,6 +60,18 @@ body{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .mt{background:var(--soft);border-radius:10px;padding:10px 12px}
 .mt .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+.v2{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;margin:3px 0 1px}
+.cmp{padding:10px 0;border-top:1px solid var(--line)}
+.cmp:last-child{padding-bottom:0}
+.cmp-h{display:flex;justify-content:space-between;align-items:center;font-size:14px;min-height:20px}
+.bars{display:grid;grid-template-columns:54px 1fr 72px;align-items:center;gap:8px;font-size:12px;color:var(--tx2);margin-top:5px;font-variant-numeric:tabular-nums}
+.bars span:last-child{text-align:right}
+.tr{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.tr>div{height:100%;border-radius:3px}
+.pt{display:inline-block;width:9px;height:9px;border-radius:50%;border:2px solid var(--good);margin-right:6px}
+.chip{font-size:12px;padding:2px 8px;border-radius:8px}
+.chip.ok{background:var(--okbg);color:var(--good)}
+.chip.no{background:var(--nobg);color:var(--bad)}
 .ex{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .hint{font-size:12px;color:var(--tx2);text-align:center;margin-top:8px}
 .ttl{font-size:15px;font-weight:600;margin:0}
@@ -150,8 +162,8 @@ body{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset
         <div class="sb" id="tdcBar"></div>
         <div id="dTdc" class="hide" style="margin-top:10px">
           <div class="rw"><span id="tdcLblCompras"></span><span id="tdcCompras"></span></div>
-          <div class="rw"><span>MSI</span><span id="tdcMsi"></span></div>
-          <div class="rw"><span>Gastos fijos <span class="sm" id="tdcAnual"></span></span><span id="tdcFijos"></span></div>
+          <div class="rw"><span style="color:var(--msi)">MSI</span><span id="tdcMsi"></span></div>
+          <div class="rw"><span><span style="color:var(--fijo)">Gastos fijos</span> <span class="sm" id="tdcAnual"></span></span><span id="tdcFijos"></span></div>
           <div class="rw"><span>− Apartados TDC</span><span id="tdcAp"></span></div>
           <div class="rw" style="font-weight:600"><span>Te cuesta a ti</span><span id="tdcCuesta"></span></div>
         </div>
@@ -163,24 +175,19 @@ body{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset
     <div id="pi" class="hide">
       <div style="margin-top:18px">
         <p class="lb">Ingresos del periodo</p>
-        <div class="big" id="ingTotal" style="color:var(--ing)"></div>
-        <p class="sub" id="ingDep"></p>
-        <div class="sb" id="ingBar" style="height:8px;margin-top:12px"></div>
-        <div class="legend"><span id="ingPctS"></span><span id="ingPctE"></span></div>
+        <div class="big" id="ingTotal"></div>
+        <p class="sub" style="margin-top:6px">Días para próximo salario: <b id="ingDias"></b></p>
+        <p class="sub">Promedio por día: <b id="ingPorDia"></b></p>
+        <div class="grid2" style="margin-top:14px">
+          <div class="mt"><p class="lb"><span class="dt" style="background:#3B6D11"></span>Salario</p><div class="v2" id="ingSal"></div><p class="lb" id="ingSalDep"></p></div>
+          <div class="mt"><p class="lb"><span class="dt" style="background:#97C459"></span>Otros ingresos</p><div class="v2" id="ingOtros"></div><p class="lb" id="ingOtrosDep"></p></div>
+        </div>
+        <div class="sb" id="ingBar"></div>
       </div>
 
       <div class="cd">
         <p class="ttl" style="margin-bottom:4px">Por categoría</p>
         <div id="ingCats"></div>
-      </div>
-
-      <div class="cd">
-        <p class="lb">Tus extras</p>
-        <div class="mid" id="extras"></div>
-        <div class="sb" id="extrasBar"></div>
-        <div class="rw" style="margin-top:8px"><span>Mandaste a NU</span><span id="extrasNU"></span></div>
-        <div class="rw"><span>Se quedaron en tu TDD</span><span id="extrasTDD"></span></div>
-        <div class="rw"><span>Cubren de tu gasto variable</span><span id="cubren"></span></div>
       </div>
 
       <div class="cd">
@@ -194,8 +201,8 @@ body{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset
         <div class="mid" id="nuTotal" style="color:var(--nu)"></div>
         <p class="sm" style="margin:2px 0 0" id="nuCambio"></p>
         <div class="grid3">
-          <div class="mt"><p class="lb">Entró</p><div class="v" id="nuEntro"></div></div>
-          <div class="mt"><p class="lb">Salió</p><div class="v" id="nuSalio"></div></div>
+          <div class="mt"><p class="lb" style="color:var(--good)">Entró</p><div class="v" id="nuEntro"></div></div>
+          <div class="mt"><p class="lb" style="color:var(--bad)">Salió</p><div class="v" id="nuSalio"></div></div>
           <div class="mt"><p class="lb">Neto</p><div class="v" id="nuNeto"></div></div>
         </div>
         <p class="lb" style="margin:12px 0 4px">Saldo NU</p>
@@ -204,6 +211,28 @@ body{padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset
           <div class="mt"><p class="lb">Tasa de ahorro</p><div class="v" id="nuTasa"></div><p class="lb">de tus ingresos</p></div>
           <div class="mt"><p class="lb">Colchón</p><div class="v" id="nuColchon"></div><p class="lb">de tu gasto mensual</p></div>
         </div>
+      </div>
+
+      <div class="cd" id="cdCierre">
+        <p class="lb"><span class="dt" style="background:var(--nu)"></span>Cierre proyectado</p>
+        <p class="sub" id="ciSub"></p>
+        <div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;margin-top:10px">
+          <span><span class="pt" style="background:var(--good)"></span><span id="ciHoy"></span></span>
+          <span><span class="pt"></span><span id="ciFin"></span></span>
+        </div>
+        <div style="position:relative;height:150px;margin:6px 0 8px"><canvas id="chCierre"></canvas></div>
+        <div class="rw"><span>Te sobra de tu salario</span><span id="ciSobra"></span></div>
+        <div class="rw"><span>+ Extras en tu TDD</span><span id="ciExtras"></span></div>
+        <div class="rw" style="font-weight:600"><span>Podrías mandar a NU</span><span id="ciNU" style="color:var(--nu)"></span></div>
+      </div>
+
+      <div class="cd" id="cdAnt">
+        <p class="lb">Contra el periodo anterior</p>
+        <div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 8px" class="sm">
+          <span><span class="dt" style="background:var(--tx)"></span><span id="antEste"></span></span>
+          <span><span class="dt" style="background:var(--gris)"></span><span id="antPrev"></span></span>
+        </div>
+        <div id="antFilas"></div>
       </div>
     </div>
 
@@ -222,14 +251,14 @@ const $ = id => document.getElementById(id);
 const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 const money = (n, dec = 2) => (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 const pct = (n, dec = 0) => (n * 100).toFixed(dec) + '%';
-const toDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const toDate = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
 const fDia = s => { const d = toDate(s); return d.getDate() + ' ' + MESES[d.getMonth()]; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const getKey = () => { try { return localStorage.getItem('md_k') || ''; } catch (e) { return ''; } };
 const setKey = k => { try { k ? localStorage.setItem('md_k', k) : localStorage.removeItem('md_k'); } catch (e) {} };
 
-let D = null, chG = null, chN = null, vista = 'ritmo';
+let D = null, chG = null, chN = null, chC = null, vista = 'ritmo';
 
 function show(id) { ['vKey', 'vLoad', 'vErr', 'vApp'].forEach(v => $(v).classList.toggle('hide', v !== id)); }
 
@@ -252,7 +281,7 @@ async function cargar() {
 function segBar(el, parts) {
   // parts: [{w: fracción 0-1, color, label}]
   el.innerHTML = parts.filter(p => p.w > 0).map(p =>
-    `<div style="width:${(p.w * 100).toFixed(2)}%;background:${p.color}">${p.w >= 0.12 && p.label ? esc(p.label) : ''}</div>`).join('');
+    `<div style="width:${(p.w * 100).toFixed(2)}%;background:${p.color}">${p.w >= (p.min || 0.12) && p.label ? esc(p.label) : ''}</div>`).join('');
 }
 
 function pintar() {
@@ -304,27 +333,25 @@ function pintar() {
 
   // ---- Ingresos
   $('ingTotal').textContent = money(I.total);
-  $('ingDep').textContent = I.depositos + (I.depositos === 1 ? ' depósito' : ' depósitos') + ' desde el ' + fDia(P.inicio);
-  segBar($('ingBar'), [{ w: I.pctSalario, color: 'var(--ing)' }, { w: 1 - I.pctSalario, color: 'var(--ing2)' }]);
-  $('ingPctS').textContent = 'Salario ' + pct(I.pctSalario, 1);
-  $('ingPctE').textContent = 'Extras ' + pct(1 - I.pctSalario, 1);
-  const tonos = ['var(--ing)', '#639922', 'var(--ing2)', '#C0DD97', '#97C459', '#27500A'];
-  $('ingCats').innerHTML = D.ingresoCategorias.filter(c => c.monto > 0).map((c, i) =>
-    `<div class="rw"><span><span class="dt" style="background:${tonos[i % tonos.length]}"></span>${esc(c.cat)} · ${c.depositos}</span><span>${money(c.monto)}</span></div>`).join('')
+  $('ingDias').textContent = P.dias;
+  $('ingPorDia').textContent = money(P.porDia);
+  const nDep = n => n + (n === 1 ? ' depósito' : ' depósitos');
+  const cSal = D.ingresoCategorias.find(c => c.cat === 'Salario');
+  const depSal = cSal ? cSal.depositos : 0;
+  $('ingSal').textContent = money(I.salario);
+  $('ingSalDep').textContent = nDep(depSal);
+  $('ingOtros').textContent = money(I.extras);
+  $('ingOtrosDep').textContent = nDep(Math.max(0, I.depositos - depSal));
+  const verdes = ['#3B6D11', '#639922', '#C0DD97', '#97C459', '#5DCAA5', '#9FE1CB'];
+  const cats = D.ingresoCategorias.map((c, i) => ({ ...c, color: verdes[i % verdes.length], tinta: i ? '#173404' : '#fff', w: I.total > 0 ? c.monto / I.total : 0 })).filter(c => c.monto > 0);
+  $('ingBar').innerHTML = cats.map(c =>
+    `<div style="width:${(c.w * 100).toFixed(2)}%;background:${c.color};color:${c.tinta}">${c.w >= .25 ? esc(c.cat) + ' ' + pct(c.w) : c.w >= .055 ? pct(c.w) : ''}</div>`).join('');
+  $('ingCats').innerHTML = cats.map(c =>
+    `<div class="rw"><span><span class="dt" style="background:${c.color}"></span>${esc(c.cat)} · ${c.depositos}</span><span>${money(c.monto)} <span class="sm">· ${pct(c.w)}</span></span></div>`).join('')
     || '<p class="sm">Sin ingresos en este periodo</p>';
 
-  $('extras').textContent = money(I.extras);
-  const e = I.extras > 0 ? I.extras : 1;
-  segBar($('extrasBar'), [
-    { w: I.extrasNU / e, color: '#534AB7', label: 'A NU ' + pct(I.extrasNU / e) },
-    { w: I.extrasTDD / e, color: '#3B6D11', label: 'En tu TDD ' + pct(I.extrasTDD / e) }
-  ]);
-  $('extrasNU').textContent = money(I.extrasNU);
-  $('extrasTDD').textContent = money(I.extrasTDD);
-  $('cubren').textContent = pct(I.cubren);
-
   const c = I.cada100, cols = ['#5E5E5E', '#A32D2D', '#534AB7', '#3B6D11'], noms = ['Comprometido', 'Gastado', 'A NU', 'Libre'];
-  segBar($('c100'), c.map((w, i) => ({ w: Math.max(0, w), color: cols[i], label: '$' + Math.round(w * 100) })));
+  segBar($('c100'), c.map((w, i) => ({ w: Math.max(0, w), color: cols[i], min: .06, label: '$' + Math.round(w * 100) })));
   $('c100Leg').innerHTML = noms.map((n, i) => `<span><span class="dt" style="background:${cols[i]}"></span>${n} $${Math.round(c[i] * 100)}</span>`).join('');
 
   // ---- NU
@@ -337,9 +364,40 @@ function pintar() {
   $('nuTasa').textContent = pct(N.tasa, 1);
   $('nuColchon').textContent = N.colchon.toFixed(1) + ' meses';
 
+  // ---- Cierre proyectado
+  const C = D.cierre;
+  $('cdCierre').classList.toggle('hide', !C);
+  if (C) {
+    $('ciSub').textContent = 'Tu "te queda" si sigues gastando ' + money(C.porDia, 0) + ' al día';
+    $('ciHoy').textContent = 'Hoy ' + money(P.teQueda, 0);
+    $('ciFin').textContent = fDia(P.proxSalario) + ' ' + money(C.sobra, 0);
+    $('ciSobra').textContent = money(C.sobra);
+    $('ciExtras').textContent = money(C.extrasTDD);
+    $('ciNU').textContent = money(C.aNU);
+  }
+
+  // ---- Contra el periodo anterior
+  const A = D.anterior;
+  $('cdAnt').classList.toggle('hide', !C);
+  $('antEste').textContent = fDia(P.inicio) + ' – ' + fDia(D.hoy);
+  $('antPrev').textContent = A ? fDia(A.inicio) + ' – ' + fDia(A.hasta) : 'sin datos aún';
+  const fila = (nom, este, prev, color, f, cambio, bueno, txt) => {
+    const max = Math.max(este, prev || 0, 1e-9), w = x => (Math.max(0, x) / max * 100).toFixed(1);
+    const chip = A && cambio !== null && parseFloat(txt(Math.abs(cambio))) > 0
+      ? `<span class="chip ${(cambio > 0) === bueno ? 'ok' : 'no'}">${cambio > 0 ? '▲' : '▼'} ${txt(Math.abs(cambio))}</span>` : '';
+    return `<div class="cmp"><div class="cmp-h"><span>${nom}</span>${chip}</div>
+      <div class="bars"><span>Este</span><div class="tr"><div style="width:${w(este)}%;background:${color}"></div></div><span style="color:var(--tx)">${f(este)}</span></div>
+      <div class="bars"><span>Anterior</span><div class="tr">${A ? `<div style="width:${w(prev)}%;background:var(--gris)"></div>` : ''}</div><span>${A ? f(prev) : '—'}</span></div></div>`;
+  };
+  const m0 = x => money(x, 0), p1 = x => pct(x, 1);
+  $('antFilas').innerHTML =
+    fila('Ingresos', I.total, A && A.ingresos, '#639922', m0, A && A.cambioIngresos, true, x => pct(x)) +
+    fila('Gastado', P.gastado, A && A.gastado, '#E24B4A', m0, A && A.cambioGastado, false, x => pct(x)) +
+    fila('Ahorro a NU', N.tasa, A && A.tasa, '#7F77DD', p1, A && A.cambioAhorro, true, x => (x * 100).toFixed(1) + ' pts');
+
   $('foot').textContent = 'Actualizado ' + D.actualizado.replace('T', ' · ');
   graficaGasto();
-  if (!$('pi').classList.contains('hide')) graficaNu();
+  if (!$('pi').classList.contains('hide')) { graficaNu(); graficaCierre(); }
 }
 
 function enCorte(cobro, ini, fin) {
@@ -414,12 +472,43 @@ function graficaNu() {
   });
 }
 
+// "Te queda" día por día (línea sólida) y proyección al próximo salario (punteada)
+function graficaCierre() {
+  if (!window.Chart || !D || !D.cierre) return;
+  const P = D.presupuesto, { ink, grid } = ejes(), verde = css('--good'), fondo = css('--card');
+  chC && chC.destroy();
+  const ini = toDate(P.inicio), fin = toDate(P.proxSalario), hoy = toDate(D.hoy);
+  const n = Math.round((fin - ini) / 864e5) + 1, idx = Math.min(n - 1, Math.max(0, Math.round((hoy - ini) / 864e5)));
+  const mapa = {}; D.gastoDiario.forEach(x => mapa[x.fecha] = x.monto);
+  const labels = [], real = [], proy = [];
+  let q = P.disponible;
+  for (let i = 0; i < n; i++) {
+    const d = new Date(ini); d.setDate(ini.getDate() + i);
+    const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    labels.push(d.getDate() + ' ' + MESES[d.getMonth()]);
+    if (i <= idx) q -= mapa[k] || 0;
+    real.push(i <= idx ? q : null);
+    proy.push(i < idx || n - 1 === idx ? null : P.teQueda + (D.cierre.sobra - P.teQueda) * (i - idx) / (n - 1 - idx));
+  }
+  chC = new Chart($('chCierre'), {
+    type: 'line',
+    data: { labels, datasets: [
+      { data: real, borderColor: verde, borderWidth: 2.5, pointRadius: c => c.dataIndex === idx ? 4 : 0, pointBackgroundColor: verde, tension: 0 },
+      { data: proy, borderColor: verde, borderWidth: 2.5, borderDash: [6, 4], pointRadius: c => c.dataIndex === n - 1 ? 4 : 0, pointBackgroundColor: fondo, tension: 0 }
+    ] },
+    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, layout: { padding: { right: 6 } },
+      plugins: { legend: { display: false }, tooltip: { filter: i => !(i.datasetIndex === 1 && i.dataIndex === idx), callbacks: { label: c => (c.datasetIndex ? 'Proyectado ' : 'Te quedaba ') + money(c.raw, 0) } } },
+      scales: { x: { grid: { display: false }, ticks: { color: ink, maxTicksLimit: 6, font: { size: 11 } } },
+                y: { suggestedMin: 0, grid: { color: grid }, ticks: { color: ink, maxTicksLimit: 4, font: { size: 11 }, callback: v => '$' + (v / 1000) + 'k' } } } }
+  });
+}
+
 // ---- Eventos
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === b));
   $('pg').classList.toggle('hide', b.dataset.t !== 'g');
   $('pi').classList.toggle('hide', b.dataset.t !== 'i');
-  if (b.dataset.t === 'i') graficaNu();
+  if (b.dataset.t === 'i') { graficaNu(); graficaCierre(); }
   window.scrollTo(0, 0);
 });
 document.querySelectorAll('.ex').forEach(c => c.onclick = () => {
